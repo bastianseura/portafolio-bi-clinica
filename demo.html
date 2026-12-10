@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recaudación y caja clínica · Caso de consultoría BI</title>
+<style>
+:root{color-scheme:light;--paper:#f2f5f3;--ink:#132a29;--muted:#526865;--line:#dce7e1;--teal:#137e70;--forest:#173a36;--amber:#945717;--warm:#f6ead5;--sky:#658ba5;--leaf:#a9bc73}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible{outline:3px solid #d48c32;outline-offset:3px}
+.shell{max-width:1240px;margin:auto;padding:26px 30px 29px}
+.mast{background:var(--forest);color:#fff;padding:28px 32px 27px;border-radius:18px 18px 0 0}
+.mast p{margin:0;color:#cae0d9;font-size:.95rem}
+.mast .context{font-size:.77rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700;color:#adcfbf}
+h1{font-size:clamp(1.85rem,3.5vw,2.65rem);letter-spacing:-.045em;line-height:1.1;margin:7px 0 8px}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 17px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 15px 15px}
+.tabs{display:flex;flex-wrap:wrap;gap:5px}
+.tabs button{font-size:.84rem}
+.tabs button{padding:7px 13px;border:0;border-radius:8px;background:transparent;cursor:pointer;color:var(--muted);font-weight:650}
+.tabs button[aria-pressed=true]{background:#e0eee8;color:#144c42}
+.period{display:flex;gap:9px;align-items:center;font-size:.85rem;white-space:nowrap}
+select{border:1px solid #b8cbc3;border-radius:7px;padding:5px 8px;background:#fff;min-width:126px}
+.view-title{margin:24px 0 11px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+h2{margin:0;font-size:1.39rem;letter-spacing:-.027em}
+.cut{margin:0;color:var(--muted);font-size:.81rem}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:13px}
+.card{padding:14px 16px 12px;min-width:0}
+.card p{margin:0;color:var(--muted);font-size:.82rem}
+.card strong{display:block;font-size:clamp(1.36rem,2.4vw,1.94rem);letter-spacing:-.048em;margin:2px 0}
+.card .emphasis{color:#116354}
+.card .attention{color:var(--amber)}
+.main{display:grid;grid-template-columns:1.02fr 1fr;gap:14px;margin-top:14px}
+.panel{padding:16px 18px;min-width:0}
+h3{margin:0;font-size:1rem;letter-spacing:-.015em}
+.panel .meta{margin:3px 0 10px;color:var(--muted);font-size:.77rem}
+.wide{margin-top:14px}
+.table-scroll{overflow-x:auto}
+.status{display:inline-block;color:#116354;font-weight:650}
+.status.warning{color:#8d5010}
+.breakdown{display:grid;gap:10px;margin:12px 0 2px}
+.breakdown div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:.78rem}
+.breakdown b{font-weight:650}
+.breakdown i{grid-column:1/-1;display:block;background:#e7eeea;height:7px;border-radius:3px}
+.breakdown i span{display:block;background:var(--teal);height:100%;border-radius:inherit}
+.chart{display:grid;grid-template-columns:42px 1fr;gap:8px;margin-top:6px}
+.axis{position:relative;height:164px;font-size:.7rem;color:var(--muted);text-align:right}
+.axis span{position:absolute;right:0;transform:translateY(50%)}
+.plot{height:164px;position:relative;background-image:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%);border-bottom:1px solid #9db7aa}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%}
+.bar-slot{position:relative;display:flex;align-items:end;justify-content:center;gap:6px}
+.bar-slot .barlabel{position:absolute;bottom:-26px;font-size:.74rem;white-space:nowrap;color:var(--muted)}
+.bar{width:45%;max-width:60px;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
+.bar.thin{width:25%;max-width:33px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:34px;color:var(--muted);font-size:.72rem}
+.key{width:9px;height:9px;display:inline-block;border-radius:2px;margin-right:5px}
+.panel table{border-collapse:collapse;width:100%;font-size:.78rem;text-align:left}
+th,td{padding:8px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:.71rem;font-weight:650}
+.numeric{text-align:right;white-space:nowrap}
+.stack{display:flex;height:12px;overflow:hidden;border-radius:5px;background:var(--line);margin:10px 0 9px}
+.readout{margin-top:14px;padding:12px 17px;border-left:4px solid var(--teal);border-radius:2px 8px 8px 2px;background:#e4eee9;font-size:.84rem}
+.readout strong{color:#164d43}
+.drilldown{margin-top:14px}
+.drilldown summary{cursor:pointer;font-weight:650}
+.drilldown .metric-note{margin:11px 0 4px;font-size:.78rem;color:var(--muted)}
+.drilldown .table-scroll{overflow-x:auto}
+.foot{margin:12px 0 0;color:var(--muted);font-size:.72rem}
+@media(max-width:790px){.shell{padding:13px}.mast{padding:23px 19px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.main{grid-template-columns:1fr}.controls,.view-title{align-items:flex-start;flex-wrap:wrap}.card{padding:11px}.cut{font-size:.74rem}}
+@media(max-width:410px){.panel{padding:12px}.panel table{font-size:.72rem}.tabs button{padding:7px 8px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="mast">
+    <p class="context">Caso de consultoría BI · Datos ficticios</p>
+    <h1>Recaudación y caja clínica</h1>
+    <p>Seguimiento de cobros, liquidez y calidad de datos para una clínica ambulatoria.</p>
+  </header>
+  <div class="controls">
+    <nav class="tabs" aria-label="Vistas del tablero">
+      <button type="button" data-view="resumen" aria-pressed="true">Resumen financiero</button>
+      <button type="button" data-view="caja" aria-pressed="false">Caja y flujo</button>
+      <button type="button" data-view="recaudacion" aria-pressed="false">Recaudación y conciliación</button>
+      <button type="button" data-view="proyeccion" aria-pressed="false">Compromisos y proyección</button>
+      <button type="button" data-view="fondos" aria-pressed="false">Origen y uso de fondos</button>
+      <button type="button" data-view="calidad" aria-pressed="false">Control y calidad</button>
+    </nav>
+    <label class="period">Mes de análisis
+      <select id="period">
+        <option value="2026-02">Febrero 2026</option>
+        <option value="2026-03">Marzo 2026</option>
+        <option value="2026-04">Abril 2026</option>
+        <option value="2026-05" selected>Mayo 2026</option>
+      </select>
+    </label>
+  </div>
+  <main id="view" aria-label="Indicadores del mes"></main>
+</div>
+<script>
+const data = {"channels": ["Tarjeta", "Transferencia", "Portal", "Efectivo"], "months": {"2026-02": {"label": "Febrero", "short": "Feb", "last": 28, "channels": [17450000, 9600000, 3250000, 1140000], "gross": 31790000, "refunds": 350000, "transfer": 9600000, "matched": 8470000, "pending": 1130000, "cases": [["PG-0002", "2026-02-12", 417000, 16, "Confirmar fecha de abono"], ["PG-0004", "2026-02-24", 395000, 4, "Solicitar comprobante"], ["PG-0001", "2026-02-03", 171000, 25, "Solicitar comprobante"], ["PG-0003", "2026-02-19", 147000, 9, "Revisar referencia"]], "opening": 5800000, "closing": 4569000, "inflows": 30889000, "outflows": 32120000, "flows": [["01–07", 8254940, 6200000, 7854940], ["08–14", 7623760, 7200000, 8278700], ["15–21", 7105680, 7150000, 8234380], ["22–28", 7904620, 11570000, 4569000]], "sources": {"Recaudación": 30239000, "Aportes": 650000}, "biggest_expense": [10400000, 26, "Nómina y honorarios"], "uses": {"Arriendo y servicios": 6200000, "Honorarios profesionales": 7200000, "Devolución tarjeta": 350000, "Insumos y servicios": 6800000, "Nómina y honorarios": 10400000, "Impuestos y comisiones": 1170000}, "commitments": [[5, "Arriendo y servicios", 6200000], [12, "Honorarios profesionales", 7200000], [20, "Insumos y servicios", 6800000], [26, "Nómina y honorarios", 10400000], [28, "Impuestos y comisiones", 1170000]], "forecast": [[30, [31146170, 31770000, -623830, 11912298], [30211784, 33570000, -3358216, 13712298]], [60, [62292340, 63540000, -1247660, 12536128], [61357954, 65340000, -3982046, 15270514]], [90, [93438510, 95310000, -1871490, 13159958], [92504124, 97110000, -4605876, 15894344]]], "observations": ["2026-02-25", "2026-02-28", "2026-02-28"], "checks": [["Pagos y devoluciones", true, "Bruto menos devoluciones cuadra con el neto por medio."], ["Vínculos de conciliación", true, "Cada movimiento identificado se usa una sola vez."], ["Universo de transferencias", true, "Identificados y pendientes conservan el universo."], ["Traspasos internos", true, "Las dos caras de cada traspaso se compensan."], ["Cierre de caja", true, "Saldo inicial más flujo externo neto cuadra con el cierre."]]}, "2026-03": {"label": "Marzo", "short": "Mar", "last": 31, "channels": [18640000, 10450000, 3660000, 1280000], "gross": 34540000, "refunds": 510000, "transfer": 10450000, "matched": 8810000, "pending": 1640000, "cases": [["PG-0105", "2026-03-24", 470000, 7, "Solicitar comprobante"], ["PG-0103", "2026-03-12", 468000, 19, "Confirmar fecha de abono"], ["PG-0104", "2026-03-19", 368000, 12, "Revisar referencia"], ["PG-0102", "2026-03-03", 334000, 28, "Solicitar comprobante"]], "opening": 4569000, "closing": 5522800, "inflows": 34193800, "outflows": 33240000, "flows": [["01–07", 6831480, 6200000, 5200480], ["08–14", 9775920, 7380000, 7596400], ["15–21", 9665860, 7470000, 9792260], ["22–31", 7920540, 12190000, 5522800]], "sources": {"Recaudación": 32443800, "Financiamiento": 1750000}, "biggest_expense": [11020000, 26, "Nómina y honorarios"], "uses": {"Arriendo y servicios": 6200000, "Honorarios profesionales": 7380000, "Devolución tarjeta": 510000, "Insumos y servicios": 6960000, "Nómina y honorarios": 11020000, "Impuestos y comisiones": 1170000}, "commitments": [[5, "Arriendo y servicios", 6200000], [12, "Honorarios profesionales", 7380000], [20, "Insumos y servicios", 6960000], [26, "Nómina y honorarios", 11020000], [28, "Impuestos y comisiones", 1170000]], "forecast": [[30, [33417114, 32730000, 687114, 11509734], [32414600, 34530000, -2115400, 13309734]], [60, [66834228, 65460000, 1374228, 11509734], [65831714, 67260000, -1428286, 13625134]], [90, [100251342, 98190000, 2061342, 11509734], [99248828, 99990000, -741172, 13625134]]], "observations": ["2026-03-25", "2026-03-28", "2026-03-31"], "checks": [["Pagos y devoluciones", true, "Bruto menos devoluciones cuadra con el neto por medio."], ["Vínculos de conciliación", true, "Cada movimiento identificado se usa una sola vez."], ["Universo de transferencias", true, "Identificados y pendientes conservan el universo."], ["Traspasos internos", true, "Las dos caras de cada traspaso se compensan."], ["Cierre de caja", true, "Saldo inicial más flujo externo neto cuadra con el cierre."]]}, "2026-04": {"label": "Abril", "short": "Abr", "last": 30, "channels": [18460000, 10800000, 3740000, 1160000], "gross": 34600000, "refunds": 440000, "transfer": 10800000, "matched": 8920000, "pending": 1880000, "cases": [["PG-0204", "2026-04-12", 578000, 18, "Confirmar fecha de abono"], ["PG-0206", "2026-04-24", 544000, 6, "Solicitar comprobante"], ["PG-0205", "2026-04-19", 542000, 11, "Revisar referencia"], ["PG-0203", "2026-04-03", 216000, 27, "Solicitar comprobante"]], "opening": 5522800, "closing": 3660000, "inflows": 32267200, "outflows": 34130000, "flows": [["01–07", 7775660, 6200000, 7098460], ["08–14", 7781160, 7560000, 7319620], ["15–21", 8586080, 7560000, 8345700], ["22–30", 8124300, 12810000, 3660000]], "sources": {"Recaudación": 32267200}, "biggest_expense": [11640000, 26, "Nómina y honorarios"], "uses": {"Arriendo y servicios": 6200000, "Honorarios profesionales": 7560000, "Devolución tarjeta": 440000, "Insumos y servicios": 7120000, "Nómina y honorarios": 11640000, "Impuestos y comisiones": 1170000}, "commitments": [[5, "Arriendo y servicios", 6200000], [12, "Honorarios profesionales", 7560000], [20, "Insumos y servicios", 7120000], [26, "Nómina y honorarios", 11640000], [28, "Impuestos y comisiones", 1170000]], "forecast": [[30, [33235216, 33690000, -454784, 12578871], [32238159, 35490000, -3251841, 14378871]], [60, [66470432, 67380000, -909568, 13033655], [65473375, 69180000, -3706625, 15830712]], [90, [99705648, 101070000, -1364352, 13488439], [98708591, 102870000, -4161409, 16285496]]], "observations": ["2026-04-25", "2026-04-28", "2026-04-30"], "checks": [["Pagos y devoluciones", true, "Bruto menos devoluciones cuadra con el neto por medio."], ["Vínculos de conciliación", true, "Cada movimiento identificado se usa una sola vez."], ["Universo de transferencias", true, "Identificados y pendientes conservan el universo."], ["Traspasos internos", true, "Las dos caras de cada traspaso se compensan."], ["Cierre de caja", true, "Saldo inicial más flujo externo neto cuadra con el cierre."]]}, "2026-05": {"label": "Mayo", "short": "May", "last": 31, "channels": [19500000, 12000000, 4200000, 1300000], "gross": 37600000, "refunds": 600000, "transfer": 12000000, "matched": 9000000, "pending": 3000000, "cases": [["PG-0304", "2026-05-03", 1420000, 28, "Solicitar comprobante"], ["PG-0305", "2026-05-12", 1060000, 19, "Confirmar fecha de abono"], ["PG-0306", "2026-05-19", 310000, 12, "Revisar referencia"], ["PG-0307", "2026-05-24", 210000, 7, "Solicitar comprobante"]], "opening": 3660000, "closing": 6024000, "inflows": 37614000, "outflows": 35250000, "flows": [["01–07", 8765300, 6200000, 6225300], ["08–14", 8190140, 7740000, 6675440], ["15–21", 10821140, 7880000, 9616580], ["22–31", 9837420, 13430000, 6024000]], "sources": {"Recaudación": 34114000, "Aportes": 900000, "Financiamiento": 2600000}, "biggest_expense": [12260000, 26, "Nómina y honorarios"], "uses": {"Arriendo y servicios": 6200000, "Honorarios profesionales": 7740000, "Devolución tarjeta": 600000, "Insumos y servicios": 7280000, "Nómina y honorarios": 12260000, "Impuestos y comisiones": 1170000}, "commitments": [[5, "Arriendo y servicios", 6200000], [12, "Honorarios profesionales", 7740000], [20, "Insumos y servicios", 7280000], [26, "Nómina y honorarios", 12260000], [28, "Impuestos y comisiones", 1170000]], "forecast": [[30, [35137420, 34650000, 487420, 12397548], [34083297, 36450000, -2366703, 14197548]], [60, [70274840, 69300000, 974840, 12397548], [69220717, 71100000, -1879283, 14764251]], [90, [105412260, 103950000, 1462260, 12397548], [104358137, 105750000, -1391863, 14764251]]], "observations": ["2026-05-25", "2026-05-28", "2026-05-31"], "checks": [["Pagos y devoluciones", true, "Bruto menos devoluciones cuadra con el neto por medio."], ["Vínculos de conciliación", true, "Cada movimiento identificado se usa una sola vez."], ["Universo de transferencias", true, "Identificados y pendientes conservan el universo."], ["Traspasos internos", true, "Las dos caras de cada traspaso se compensan."], ["Cierre de caja", true, "Saldo inicial más flujo externo neto cuadra con el cierre."]]}}};
+const colors = ["#137e70", "#658ba5", "#a9bc73", "#dfab66"];
+const nf = new Intl.NumberFormat("es-CL");
+const dec = new Intl.NumberFormat("es-CL", {minimumFractionDigits:2,maximumFractionDigits:2});
+const output = document.querySelector("#view");
+const period = document.querySelector("#period");
+const buttons = [...document.querySelectorAll("[data-view]")];
+const initialView = new URLSearchParams(location.search).get("vista");
+let view = buttons.some(button => button.dataset.view === initialView) ? initialView : "resumen";
+const millions = amount => "$" + dec.format(amount / 1e6) + " M";
+const pesos = amount => "$" + nf.format(amount);
+const pct = ratio => new Intl.NumberFormat("es-CL", {style:"percent", maximumFractionDigits:1}).format(ratio);
+const signMillions = amount => (amount < 0 ? "−" : amount > 0 ? "+" : "") + millions(Math.abs(amount));
+const sum = values => values.reduce((total, value) => total + value, 0);
+const card = (label, value, note, style="") => `<div class="card"><p>${label}</p><strong class="${style}">${value}</strong><p>${note}</p></div>`;
+const legend = items => `<div class="legend">${items.map(([name,color]) => `<span><i class="key" style="background:${color}"></i>${name}</span>`).join("")}</div>`;
+const panel = (title, note, body) => `<section class="panel"><h3>${title}</h3><p class="meta">${note}</p>${body}</section>`;
+const table = (headers, rows, numberCols) => `<table><thead><tr>${headers.map((v,i) => `<th scope="col"${numberCols.includes(i) ? ' class="numeric"' : ''}>${v}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map((v,i) => `<td${numberCols.includes(i) ? ' class="numeric"' : ''}>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const drilldown = (title, note, contents) => `<details class="panel drilldown"><summary>${title}</summary><p class="metric-note">${note}</p><div class="table-scroll">${contents}</div></details>`;
+const tableScroll = content => `<div class="table-scroll">${content}</div>`;
+const warning = value => `<span class="status warning">${value}</span>`;
+const viewHeading = (name,cut) => `<div class="view-title"><h2>${name}</h2><p class="cut">${cut}</p></div>`;
+const axis = max => `<div class="axis" aria-hidden="true">${[0,.25,.5,.75,1].map(p => `<span style="bottom:${p*100}%">${nf.format(max*p/1e6)}</span>`).join("")}</div>`;
+function stackedChart(months, selected) {
+  const max = 40e6;
+  const bars = months.map(([id,m]) => {
+    const total = sum(m.channels);
+    return `<div class="bar-slot"><div class="bar" title="${m.label} · ${m.channels.map((amount,i) => data.channels[i] + " " + pesos(amount)).join(" · ")}" style="height:${total/max*100}%;opacity:${id === selected ? 1 : .74}">${m.channels.map((amount,i) => `<i style="height:${amount/total*100}%;background:${colors[i]}"></i>`).join("")}</div><span class="barlabel">${m.short}</span></div>`;
+  }).join("");
+  return `<div class="chart" role="img" aria-label="Recaudación neta mensual. ${months.map(([,m]) => m.label + ' ' + millions(sum(m.channels))).join(', ')}">${axis(max)}<div class="plot"><div class="grid">${bars}</div></div></div>${legend(data.channels.map((c,i) => [c,colors[i]]))}`;
+}
+function weeklyChart(month) {
+  const max = Math.ceil(Math.max(...month.flows.flatMap(r => [r[1],r[2]]))/4e6)*4e6;
+  const bars = month.flows.map(([week,inc,out]) => `<div class="bar-slot">
+    <div class="bar thin" title="${week}: entradas ${pesos(inc)}" style="height:${inc/max*100}%;background:${colors[0]}"></div>
+    <div class="bar thin" title="${week}: salidas ${pesos(out)}" style="height:${out/max*100}%;background:${colors[1]}"></div>
+    <span class="barlabel">${week}</span></div>`).join("");
+  const description = month.flows.map(([week,inc,out]) => `días ${week}, entradas ${millions(inc)} y salidas ${millions(out)}`).join("; ");
+  return `<div class="chart" role="img" aria-label="Flujos por tramo. ${description}">${axis(max)}<div class="plot"><div class="grid">${bars}</div></div></div>${legend([["Entradas",colors[0]],["Salidas",colors[1]]])}`;
+}
+
+function cashNeeds(month) {
+  return tableScroll(table(["Horizonte","Pagos base","Flujo base","Caja base","Caja exigente"],month.forecast.map(([days, base, stress]) =>
+    [days+" días",millions(base[1]),signMillions(base[2]),millions(base[3]),millions(stress[3])]),[1,2,3,4]));
+}
+
+function renderSummary(month,cut) {
+  const [,base,stress] = month.forecast[0];
+  const labels = [card("Último saldo conjunto",millions(month.closing),"Al cierre del mes ficticio","emphasis"),
+    card("Flujo esperado a 30 días",signMillions(base[2]),"Ingresos previstos menos pagos"),
+    card("Pagos previstos a 30 días",millions(base[1]),"Escenario base"),
+    card("Caja inicial requerida",millions(base[3]),"Escenario base a 30 días","attention")];
+  const reviews = [
+    [warning("Conciliación"),`${month.cases.length} transferencias por revisar · ${pesos(month.pending)}`],
+    [warning("Liquidez"),`Caja inicial requerida en escenario exigente · ${pesos(stress[3])}`],
+    [warning("Proyección"),"Escenarios ilustrativos con supuestos explícitos"],
+  ];
+  return `${viewHeading("Resumen financiero",cut)}<div class="kpis">${labels.join("")}</div><div class="main">
+  ${panel("Horizontes de liquidez","Pesos chilenos · Proyección ilustrativa",cashNeeds(month))}
+  ${panel("Temas para revisión","Pendientes operativos y lectura de escenarios",table(["Tema","Detalle"],reviews,[]))}</div>
+  <div class="readout"><strong>Lectura ejecutiva.</strong> El flujo de 30 días es ${signMillions(base[2])} y su trayectoria requiere ${millions(base[3])} de caja inicial bajo el escenario base.</div>
+  <p class="foot">La caja inicial requerida cubre el mayor déficit acumulado antes de incorporar el saldo disponible. El flujo proyectado y el saldo bancario son medidas distintas.</p>`;
+}
+
+function renderProjection(month,cut) {
+  const [,base,stress] = month.forecast[0];
+  const labels = [...month.forecast.map(([days,scenario])=>card(`Pagos a ${days} días`,millions(scenario[1]),"Acumulados · Escenario base")),
+    card("Caja exigente a 30 días",millions(stress[3]),`Base ${millions(base[3])}`,"attention")];
+  const commitments = month.commitments.map(([day,name,amount])=>[`Día ${day}`,name,pesos(amount)]);
+  const scenarioRows = month.forecast.map(([days,expected,exigent])=>[days+" días",signMillions(expected[2]),signMillions(exigent[2]),millions(expected[3]),millions(exigent[3])]);
+  return `${viewHeading("Compromisos y proyección",cut)}<div class="kpis">${labels.join("")}</div><div class="main">
+  ${panel("Calendario de compromisos","Primer bloque de 30 días del escenario base",table(["Vencimiento","Compromiso","Monto"],commitments,[2]))}
+  ${panel("Base y exigente por horizonte","Flujo acumulado y caja inicial requerida",tableScroll(table(["Horizonte","Flujo base","Flujo exigente","Caja base","Caja exigente"],scenarioRows,[1,2,3,4])))}</div>
+  <div class="readout"><strong>Supuesto exigente.</strong> Los cobros bajan 15 % entre los días 22 y 28 y se agrega un compromiso ficticio de $1.800.000 el día 23.</div>
+  <p class="foot">El escenario base repite compromisos operacionales cada 30 días y estima los cobros a partir de la recaudación bancaria del mes, más 3 %. En el piloto original la proyección se mantuvo en validación.</p>`;
+}
+
+function barsByAmount(entries,total) {
+  return `<div class="breakdown">${entries.map(([name,amount])=>`<div><b>${name}</b><span>${pesos(amount)} · ${pct(amount/total)}</span><i aria-hidden="true"><span style="width:${amount/total*100}%"></span></i></div>`).join("")}</div>`;
+}
+
+function renderFunds(month,cut) {
+  const entries = Object.entries(month.sources).sort((a,b)=>b[1]-a[1]);
+  const uses = Object.entries(month.uses).sort((a,b)=>b[1]-a[1]);
+  const labels = [
+    card("Recaudación bancaria",millions(month.sources["Recaudación"]),"Abonos externos por cobros"),
+    card("Financiamiento recibido",millions(month.sources["Financiamiento"]??0),"Desembolsos de crédito"),
+    card("Aportes recibidos",millions(month.sources["Aportes"]??0),"Aportes de capital"),
+    card("Salidas externas",millions(month.outflows),"Egresos por concepto"),
+  ];
+  return `${viewHeading("Origen y uso de fondos",cut)}<div class="kpis">${labels.join("")}</div><div class="main">
+  ${panel("Origen de los fondos","Participación sobre las entradas externas",barsByAmount(entries,month.inflows))}
+  ${panel("Uso de los fondos","Participación sobre las salidas externas",barsByAmount(uses,month.outflows))}</div>
+  <div class="readout"><strong>Principal destino.</strong> ${uses[0][0]} representa el ${pct(uses[0][1]/month.outflows)} de los egresos externos del mes ficticio.</div>
+  <p class="foot">La demo clasifica movimientos bancarios por concepto. En el proyecto original, la vista económica integró además eventos de tarjetas y otros componentes.</p>`;
+}
+
+function renderQuality(month,cut) {
+  const correct = month.checks.filter(([,ok])=>ok).length;
+  const blocked = month.checks.length-correct;
+  const reviews = [[
+    "Transferencias pendientes",warning("Requiere atención"),`${month.cases.length} pagos registrados esperan vínculo bancario.`
+  ],["Estado de proyección",warning("En validación"),"Los escenarios ilustran supuestos y necesidades de caja."]];
+  const checks = month.checks.map(([name,ok,detail])=>[name,ok ? '<span class="status">Correcto</span>' : warning("Bloqueante"),detail]);
+  const localDate = value => value.split("-").reverse().join("/");
+  const sources = [["Medilink simulado",localDate(month.observations[0]),"Último movimiento registrado"],
+    ["Cartola simulada",localDate(month.observations[1]),"Último movimiento registrado"],
+    ["Calendario simulado",localDate(month.observations[2]),"Fecha de referencia"]];
+  return `${viewHeading("Control y calidad de datos",cut)}<div class="kpis">
+    ${card("Estado general",blocked ? "Bloqueado" : "Corte informado","Datos ficticios · Mes seleccionado",blocked ? "attention" : "emphasis")}
+    ${card("Controles correctos",correct,"Validaciones de la demo")}
+    ${card("Observaciones",reviews.length,"Casos de lectura y seguimiento")}
+    ${card("Controles bloqueantes",blocked,"Incumplimientos de integridad")}</div>
+    <div class="main">${panel("Estado de las fuentes","Último registro disponible o fecha de referencia",table(["Fuente","Fecha","Tipo de fecha"],sources,[]))}
+    ${panel("Controles y observaciones","Reglas aplicadas al conjunto ficticio",table(["Control","Resultado","Observación"],[...checks,...reviews],[]))}</div>
+    <p class="foot">La última fecha con movimientos y el corte declarado cumplen funciones distintas. Los controles de la demo verifican sus propios archivos.</p>`;
+}
+
+const extraViews = {resumen:renderSummary,proyeccion:renderProjection,fondos:renderFunds,calidad:renderQuality};
+function render() {
+  const months = Object.entries(data.months);
+  const month = data.months[period.value];
+  const [,monthNumber] = period.value.split("-");
+  const cut = `Corte ${month.last}/${monthNumber}/2026 · Pesos chilenos`;
+  for (const button of buttons) button.setAttribute("aria-pressed",String(button.dataset.view === view));
+  const extra = extraViews[view];
+  if (extra) {
+    output.innerHTML = extra(month,cut);
+    return;
+  }
+  if (view === "recaudacion") {
+    const labels = [card("Recaudación neta", millions(sum(month.channels)), "Todos los medios, menos devoluciones"),
+      card("Transferencias registradas", millions(month.transfer), "Base del indicador de conciliación"),
+      card("Monto conciliado", pct(month.matched/month.transfer), `${millions(month.matched)} identificados`, "emphasis"),
+      card("Monto pendiente", millions(month.pending), `${month.cases.length} pagos por revisar`, "attention")];
+    const pending = month.cases.map(([id,,amount,days,reason]) => [id,pesos(amount),days + " d",reason]);
+    const top = month.cases.slice(0,2);
+    const topShare = pct(sum(top.map(row=>row[2]))/month.pending);
+    const history = months.map(([,m]) => [m.label, pesos(m.transfer), pesos(m.matched), pesos(m.pending), pct(m.matched/m.transfer)]);
+    const bridge = `${month.label} · Bruto ${pesos(month.gross)} · Devoluciones ${pesos(month.refunds)} · Neto ${pesos(sum(month.channels))}`;
+    output.innerHTML = `<div class="view-title"><h2>Recaudación y conciliación</h2><p class="cut">${cut}</p></div>
+      <div class="kpis">${labels.join("")}</div><div class="main">
+      ${panel("Recaudación neta por medio de pago", "Millones de CLP · El mes seleccionado se destaca", stackedChart(months,period.value))}
+      ${panel("Transferencias pendientes", "Ordenadas por monto y antigüedad", table(["Pago","Monto","Antigüedad","Acción de revisión"],pending,[1,2]))}</div>
+      <div class="readout"><strong>Prioridad de revisión.</strong> Los dos mayores casos concentran el ${topShare} del monto pendiente de ${month.label.toLowerCase()}.</div>
+      ${drilldown("Ver recaudación bruta y conciliación por mes",bridge,table(["Mes","Transferencias","Identificado","Pendiente","Cobertura"],history,[1,2,3,4]))}
+      <p class="foot">El porcentaje conciliado usa solo transferencias registradas. Un pendiente indica que aún falta vincular el pago y el abono.</p>`;
+    return;
+  }
+  const net = month.inflows-month.outflows;
+  const labels = [card("Saldo al cierre",millions(month.closing), `Saldo inicial ${millions(month.opening)}`,"emphasis"),
+    card("Entradas externas",millions(month.inflows),"Abonos bancarios del período"),
+    card("Salidas externas",millions(month.outflows),"Cargos bancarios del período"),
+    card("Flujo externo neto",signMillions(net),"Entradas menos salidas",net < 0 ? "attention" : "")];
+  const sources = ["Recaudación","Financiamiento","Aportes"].map((name,i) => [name,month.sources[name]??0,colors[i]]);
+  const sourceStack = `<div class="stack" aria-hidden="true">${sources.map(([,value,color]) => `<i style="width:${value/month.inflows*100}%;background:${color}"></i>`).join("")}</div>`;
+  const sourceRows = sources.map(([name,value,color]) => [`<i class="key" style="background:${color}"></i>${name}`,pesos(value),pct(value/month.inflows)]);
+  const balances = month.flows.map(([days,inflow,outflow,balance]) => [days,pesos(inflow),pesos(outflow),signMillions(inflow-outflow),pesos(balance)]);
+  const [amount,day,detail] = month.biggest_expense;
+  output.innerHTML = `<div class="view-title"><h2>Caja y flujo</h2><p class="cut">${cut}</p></div>
+    <div class="kpis">${labels.join("")}</div><div class="main">
+    ${panel("Entradas y salidas por tramo del mes","Millones de CLP · Días del mes",weeklyChart(month))}
+    ${panel("Origen de las entradas externas","Participación sobre los abonos externos",sourceStack+table(["Origen","Monto","Participación"],sourceRows,[1,2]))}</div>
+    <div class="readout"><strong>Salida principal.</strong> El pago de ${detail.toLowerCase()} fue de ${millions(amount)} el día ${day}. El saldo cerró en ${millions(month.closing)}.</div>
+    ${drilldown("Ver saldos por corte",`Saldo inicial ${pesos(month.opening)}. La demo usa meses con cobertura completa.`,table(["Días","Entradas","Salidas","Flujo neto","Saldo al corte"],balances,[1,2,3,4]))}
+    <p class="foot">El saldo se lee a la fecha de corte. El flujo consolidado excluye traspasos entre cuentas propias. La recaudación bancaria incluye liquidaciones netas de comisión.</p>`;
+}
+for (const button of buttons) button.addEventListener("click",() => { view=button.dataset.view; render(); });
+period.addEventListener("change",render);
+render();
+</script>
+</body>
+</html>
